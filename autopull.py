@@ -18,6 +18,26 @@ import termios
 import tty
 from datetime import datetime, timezone
 
+# ── Load .env file ───────────────────────────────────────────────────────────
+
+def _load_dotenv():
+    """Load variables from .env file next to this script into os.environ."""
+    env_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
+    if not os.path.isfile(env_path):
+        return
+    with open(env_path) as f:
+        for line in f:
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, _, value = line.partition("=")
+            key = key.strip()
+            value = value.strip().strip("'\"")
+            if key and key not in os.environ:
+                os.environ[key] = value
+
+_load_dotenv()
+
 API_BASE = "https://wikigacha.com"
 LANG = "EN"
 REFILL_SECONDS = 60       # 1 pack per minute
@@ -744,6 +764,8 @@ def find_latest_backup():
 
 def decrypt_backup(filepath, password):
     """Decrypt a .wgbak.json file and return the parsed JSON data."""
+    if not password:
+        raise ValueError("EXPORT_PASSWORD not set — add it to .env or environment")
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
     with open(filepath, "r") as f:
@@ -844,6 +866,8 @@ def import_backup(conn, backup_data):
 
 def export_backup(conn, pack_state, white_streak, total_pulls):
     """Export collection as an encrypted .wgbak.json file importable by the game."""
+    if not EXPORT_PASSWORD:
+        raise ValueError("EXPORT_PASSWORD not set — add it to .env or environment")
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
     os.makedirs(EXPORT_DIR, exist_ok=True)

@@ -1,0 +1,19 @@
+# Environment
+.env
+
+# Database
+collection.db
+
+# Backups and exports
+exports/
+*.wgbak.json
+wikigacha_decrypted.json
+wikigacha_backup_*.json
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# OS
+.DS_Store
